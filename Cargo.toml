@@ -1,0 +1,19 @@
+[package]
+name = "hpz440-fan-control"
+version = "0.1.0"
+edition = "2021"
+description = "HP Z440 workstation fan control for Linux (Nuvoton NPCD379H Super I/O via /dev/port)"
+license = "MIT"
+repository = "https://github.com/mihaisg/HP-Z440-Fan-Control"
+
+[[bin]]
+name = "z440fan"
+path = "src/main.rs"
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

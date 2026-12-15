@@ -1,0 +1,31 @@
+[Unit]
+Description=HP Z440 fan control daemon (z440fan)
+Documentation=file:///usr/local/share/doc/z440fan/README.md
+After=multi-user.target
+
+[Service]
+Type=simple
+# Adjust the curve and memory-fan behavior to taste:
+#   --points T:D,T:D,T:D,T:D   idle/light/load/max curve points
+#   --mem auto|fixed N|follow  memory fan behavior (default: from config mem0)
+#   --emergency-temp N         external-source emergency threshold (default 95)
+#
+# Fans can follow GPU temperature sensors instead of the CPU. Set the source
+# per fan in /etc/z440fan/z440fan.conf, e.g. for a box with two MI50s:
+#   fan_front: curve, 1430, 7556, gpu:0000:04:00.0
+#   fan_rear:  curve, 2739, 7481, gpu:0000:07:00.0
+# See `z440fan help` for the full temp_source syntax.
+#
+# Memory fans follow the config file (mem0) unless --mem is given.
+# Curve tuned for passive MI50s against the true 0xFE ceiling:
+# idle stays at the fan floor, load ramps hard, 100% is reserved for 92 C+.
+ExecStart=/usr/local/bin/z440fan daemon --points 38:15,55:30,70:55,82:80,92:100
+# Re-read the config file without restarting the daemon.
+ExecReload=/usr/local/bin/z440fan reload
+# Hand the fans back to HP BIOS control when the service stops.
+ExecStop=/usr/local/bin/z440fan auto
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
